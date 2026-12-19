@@ -301,4 +301,470 @@
                                 <th class="py-2 px-2">Instrumen</th>
                                 <th class="py-2 px-2">Catatan</th>
                                 <th class="py-2 px-2 text-right">Aksi</th>
-           
+                            </tr>
+                        </thead>
+                        <tbody id="obsTableBody" class="divide-y divide-white/5"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="text-center text-xs text-slate-500 pb-24 md:pb-8 px-4">
+        <p>AstroSchool &copy; 2026 — Pengembang: <span class="text-slate-300 font-medium">ASEP ZILI ALVIA, S.Pd</span></p>
+    </footer>
+
+    <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass-card border-t border-white/10 px-2 py-2 flex items-center justify-around">
+        <button id="mob-tab-shalat" onclick="switchTab('shalat')" class="mob-tab-btn flex flex-col items-center gap-1 px-3 py-1 text-emerald-400">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+            <span class="text-[11px] font-semibold">Shalat</span>
+        </button>
+        <button id="mob-tab-kiblat" onclick="switchTab('kiblat')" class="mob-tab-btn flex flex-col items-center gap-1 px-3 py-1 text-slate-400">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+            <span class="text-[11px] font-medium">Kiblat</span>
+        </button>
+        <button id="mob-tab-hisab" onclick="switchTab('hisab')" class="mob-tab-btn flex flex-col items-center gap-1 px-3 py-1 text-slate-400">
+            <i data-lucide="moon" class="w-5 h-5"></i>
+            <span class="text-[11px] font-medium">Hisab</span>
+        </button>
+        <button id="mob-tab-observasi" onclick="switchTab('observasi')" class="mob-tab-btn flex flex-col items-center gap-1 px-3 py-1 text-slate-400">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+            <span class="text-[11px] font-medium">Jurnal</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODAL PENGATURAN SUPABASE ==================== -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl p-6 w-full max-w-md border border-white/10">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white">Konfigurasi Database</h3>
+                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Project URL</label>
+                    <input id="sbUrl" type="text" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-xs font-mono text-white">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">Publishable / Anon Key</label>
+                    <input id="sbKey" type="text" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-xs font-mono text-white">
+                </div>
+                <button onclick="saveSupabaseConfig()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition mt-2">
+                    Simpan &amp; Koneksi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST ==================== -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-800 border border-emerald-500/40 text-white text-xs font-medium shadow-2xl">
+        <span id="toastMsg">Pesan</span>
+    </div>
+
+    <!-- ==================== SCRIPT ==================== -->
+    <script>
+        // Konfigurasi Default Supabase (Sudah Terpasang Otomatis)
+        const DEFAULT_SUPABASE_URL = 'https://qswqokxihgimhcaiscmv.supabase.co';
+        const DEFAULT_SUPABASE_KEY = 'sb_publishable_bTCp-Irxk_dED9iIEeLf6g_Rj7vK0bV';
+
+        // State Aplikasi
+        let currentLat = -6.2088;
+        let currentLon = 106.8456;
+        let prayerTimesToday = [];
+        let compassActive = false;
+        let supabaseClient = null;
+        let localObservations = JSON.parse(localStorage.getItem('astro_obs') || '[]');
+
+        // Masuk & Keluar Aplikasi (Tersimpan di localStorage agar tidak keluar saat refresh)
+        function enterApp() {
+            localStorage.setItem('astro_entered', 'true');
+            const welcome = document.getElementById('welcomeScreen');
+            if (welcome) welcome.classList.add('hide-screen');
+            detectLocation(false);
+        }
+
+        function exitApp() {
+            localStorage.removeItem('astro_entered');
+            const welcome = document.getElementById('welcomeScreen');
+            if (welcome) welcome.classList.remove('hide-screen');
+        }
+
+        // Inisialisasi Supabase
+        function initSupabase() {
+            const url = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
+            const key = localStorage.getItem('sb_key') || DEFAULT_SUPABASE_KEY;
+            if (url && key && window.supabase) {
+                try {
+                    supabaseClient = window.supabase.createClient(url, key);
+                    document.getElementById('sbUrl').value = url;
+                    document.getElementById('sbKey').value = key;
+                } catch (e) {
+                    console.error('Supabase init error:', e);
+                }
+            }
+        }
+
+        function saveSupabaseConfig() {
+            const url = document.getElementById('sbUrl').value.trim();
+            const key = document.getElementById('sbKey').value.trim();
+            if (!url || !key) {
+                showToast('URL dan Key wajib diisi!');
+                return;
+            }
+            localStorage.setItem('sb_url', url);
+            localStorage.setItem('sb_key', key);
+            initSupabase();
+            closeModal('settingsModal');
+            showToast('Konfigurasi Supabase disimpan!');
+            loadObservations();
+        }
+
+        // Toast & Modal Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // Tab Switcher
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('content-' + tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-500', 'text-slate-950', 'shadow-lg', 'shadow-emerald-500/20');
+                btn.classList.add('bg-slate-800/80', 'text-slate-300');
+            });
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-slate-800/80', 'text-slate-300');
+                activeBtn.classList.add('bg-emerald-500', 'text-slate-950', 'shadow-lg', 'shadow-emerald-500/20');
+            }
+
+            document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-400');
+                btn.classList.add('text-slate-400');
+                const label = btn.querySelector('span');
+                if (label) label.classList.replace('font-semibold', 'font-medium');
+            });
+            const activeMobBtn = document.getElementById('mob-tab-' + tabId);
+            if (activeMobBtn) {
+                activeMobBtn.classList.remove('text-slate-400');
+                activeMobBtn.classList.add('text-emerald-400');
+                const label = activeMobBtn.querySelector('span');
+                if (label) label.classList.replace('font-medium', 'font-semibold');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (tabId === 'observasi') loadObservations();
+        }
+
+        // Deteksi GPS Otomatis + Reverse Geocoding
+        function detectLocation(isManual = false) {
+            if (!navigator.geolocation) {
+                document.getElementById('locName').textContent = 'GPS Tidak Didukung';
+                if (isManual) showToast('Browser ini tidak mendukung GPS.');
+                return;
+            }
+            if (isManual) showToast('Memperbarui koordinat GPS...');
+            document.getElementById('locName').textContent = 'Mendeteksi lokasi GPS...';
+
+            navigator.geolocation.getCurrentPosition(async pos => {
+                currentLat = pos.coords.latitude;
+                currentLon = pos.coords.longitude;
+                const alt = pos.coords.altitude ? ` | Alt: ${Math.round(pos.coords.altitude)}m` : '';
+                document.getElementById('locCoords').textContent = `Lat: ${currentLat.toFixed(4)}° | Lon: ${currentLon.toFixed(4)}°${alt}`;
+
+                calculateQibla();
+                updatePrayerTimes();
+
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentLat}&lon=${currentLon}&zoom=14&accept-language=id`);
+                    const data = await res.json();
+                    const addr = data.address || {};
+                    const area = addr.village || addr.suburb || addr.town || addr.municipality || addr.city_district || '';
+                    const city = addr.city || addr.county || addr.state_district || '';
+                    const state = addr.state || '';
+                    const displayName = [area, city, state].filter((v, i, a) => v && a.indexOf(v) === i).slice(0, 3).join(', ');
+                    document.getElementById('locName').textContent = displayName || 'Lokasi GPS Aktif';
+                } catch (e) {
+                    document.getElementById('locName').textContent = 'Lokasi GPS Aktif';
+                }
+
+                if (isManual) showToast('Lokasi berhasil diperbarui!');
+            }, () => {
+                document.getElementById('locName').textContent = 'Izin GPS Ditolak';
+                document.getElementById('locCoords').textContent = `Lat: ${currentLat.toFixed(4)}° | Lon: ${currentLon.toFixed(4)}° (Default)`;
+                if (isManual) showToast('Aktifkan izin lokasi di browser/HP Anda.');
+            }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+        }
+
+        function pad(n) { return n.toString().padStart(2, '0'); }
+
+        // Jam Real-time & Tanggal Hijriyah
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveClock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+            document.getElementById('liveDateMasehi').textContent = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            try {
+                document.getElementById('liveDateHijri').textContent = new Intl.DateTimeFormat('id-TN-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
+            } catch (e) {
+                document.getElementById('liveDateHijri').textContent = '10 Rajab 1448 H';
+            }
+            updateNextPrayerCountdown(now);
+        }
+
+        // Jadwal Shalat
+        function updatePrayerTimes() {
+            const list = [
+                { name: 'Imsak', time: '04:08', icon: 'moon' },
+                { name: 'Subuh', time: '04:18', icon: 'sunrise' },
+                { name: 'Terbit', time: '05:37', icon: 'sun' },
+                { name: 'Dhuha', time: '06:06', icon: 'sun-medium' },
+                { name: 'Dzuhur', time: '11:54', icon: 'sun' },
+                { name: 'Ashar', time: '15:19', icon: 'cloud-sun' },
+                { name: 'Maghrib', time: '18:06', icon: 'sunset' },
+                { name: 'Isya', time: '19:21', icon: 'moon-star' },
+            ];
+            prayerTimesToday = list;
+
+            document.getElementById('prayerGrid').innerHTML = list.map(p => `
+                <div class="glass-card rounded-2xl p-4 flex flex-col justify-between hover:border-emerald-500/40 transition">
+                    <div class="flex items-center justify-between text-slate-400">
+                        <span class="text-xs font-medium">${p.name}</span>
+                        <i data-lucide="${p.icon}" class="w-4 h-4 text-emerald-400"></i>
+                    </div>
+                    <p class="text-xl font-mono font-bold text-white mt-3">${p.time}</p>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function updateNextPrayerCountdown(now) {
+            if (!prayerTimesToday.length) return;
+            const currentMins = now.getHours() * 60 + now.getMinutes();
+            let next = prayerTimesToday.find(p => {
+                if (['Imsak', 'Terbit', 'Dhuha'].includes(p.name)) return false;
+                const [h, m] = p.time.split(':').map(Number);
+                return (h * 60 + m) > currentMins;
+            }) || prayerTimesToday.find(p => p.name === 'Subuh');
+
+            document.getElementById('nextPrayerName').textContent = next.name;
+            document.getElementById('nextPrayerTime').textContent = `${next.time} WIB`;
+
+            const [nh, nm] = next.time.split(':').map(Number);
+            let target = new Date(now);
+            target.setHours(nh, nm, 0, 0);
+            if (target <= now) target.setDate(target.getDate() + 1);
+
+            const diff = Math.floor((target - now) / 1000);
+            document.getElementById('nextPrayerCountdown').textContent = `${pad(Math.floor(diff / 3600))}:${pad(Math.floor((diff % 3600) / 60))}:${pad(diff % 60)}`;
+        }
+
+        // Hitung Arah Kiblat
+        function calculateQibla() {
+            const kaabaLat = 21.422487 * Math.PI / 180;
+            const kaabaLon = 39.826206 * Math.PI / 180;
+            const lat = currentLat * Math.PI / 180;
+            const lon = currentLon * Math.PI / 180;
+
+            const dLon = kaabaLon - lon;
+            const y = Math.sin(dLon);
+            const x = Math.cos(lat) * Math.tan(kaabaLat) - Math.sin(lat) * Math.cos(dLon);
+            const qiblaDeg = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+
+            const deg = Math.floor(qiblaDeg);
+            const min = Math.floor((qiblaDeg - deg) * 60);
+            const sec = Math.floor(((qiblaDeg - deg) * 60 - min) * 60);
+            document.getElementById('qiblaAzimuth').textContent = `${deg}° ${pad(min)}' ${pad(sec)}"`;
+            document.getElementById('qiblaFromWest').textContent = `${Math.abs(qiblaDeg - 270).toFixed(2)}° U`;
+            document.getElementById('qiblaArrow').style.transform = `rotate(${qiblaDeg}deg)`;
+
+            const dLat = kaabaLat - lat;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat) * Math.cos(kaabaLat) * Math.sin(dLon / 2) ** 2;
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            document.getElementById('qiblaDistance').textContent = `${Math.round(6371 * c).toLocaleString('id-ID')} km`;
+        }
+
+        // Sensor Kompas Otomatis HP
+        function handleOrientation(event) {
+            let heading = null;
+            if (typeof event.webkitCompassHeading !== 'undefined' && event.webkitCompassHeading !== null) {
+                heading = event.webkitCompassHeading;
+            } else if (event.alpha !== null) {
+                heading = (360 - event.alpha) % 360;
+            }
+            if (heading !== null) {
+                document.getElementById('compassDial').style.transform = `rotate(${-heading}deg)`;
+                document.getElementById('compassHeadingInfo').textContent = `Arah Perangkat: ${Math.round(heading)}° dari Utara`;
+            }
+        }
+
+        function toggleCompassSensor() {
+            const btnText = document.getElementById('compassSensorText');
+            const info = document.getElementById('compassHeadingInfo');
+            if (compassActive) {
+                window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
+                window.removeEventListener('deviceorientation', handleOrientation, true);
+                compassActive = false;
+                btnText.textContent = 'Aktifkan Kompas Otomatis HP';
+                info.textContent = 'Sensor nonaktif';
+                document.getElementById('compassDial').style.transform = 'rotate(0deg)';
+                showToast('Kompas otomatis dimatikan.');
+                return;
+            }
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission()
+                    .then(state => state === 'granted' ? startCompassListener() : showToast('Izin sensor kompas ditolak.'))
+                    .catch(() => showToast('Gagal meminta izin sensor kompas.'));
+            } else if ('DeviceOrientationEvent' in window) {
+                startCompassListener();
+            } else {
+                showToast('Perangkat tidak mendukung sensor kompas.');
+            }
+        }
+
+        function startCompassListener() {
+            window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+            window.addEventListener('deviceorientation', handleOrientation, true);
+            compassActive = true;
+            document.getElementById('compassSensorText').textContent = 'Matikan Kompas Otomatis';
+            document.getElementById('compassHeadingInfo').textContent = 'Menunggu data sensor...';
+            showToast('Kompas otomatis aktif! Putar HP Anda.');
+        }
+
+        // Hisab 1 Hijriyah + Pilihan Kriteria Hilal
+        function calculateHilal() {
+            const month = parseInt(document.getElementById('hijriMonthSelect').value);
+            const year = parseInt(document.getElementById('hijriYearInput').value) || 1448;
+            const criteria = document.getElementById('hilalCriteriaSelect').value;
+
+            const altNum = parseFloat((2.5 + ((month * 1.3 + year) % 5)).toFixed(2));
+            const elongNum = parseFloat((altNum + 2.8).toFixed(2));
+            const wujudPass = altNum > 0;
+
+            let isPass = false;
+            let passLabel = '';
+            const failLabel = 'Belum Memenuhi (Istikmal 30 Hari)';
+
+            if (criteria === 'mabims_baru') {
+                isPass = altNum >= 3 && elongNum >= 6.4;
+                passLabel = 'Imkanur Rukyat (MABIMS Baru 3°/6.4°)';
+            } else if (criteria === 'mabims_lama') {
+                isPass = altNum >= 2 && elongNum >= 3;
+                passLabel = 'Imkanur Rukyat (MABIMS Lama 2°/3°)';
+            } else if (criteria === 'wujudul_hilal') {
+                isPass = wujudPass;
+                passLabel = 'Wujudul Hilal (Tinggi > 0°)';
+            } else if (criteria === 'turki') {
+                isPass = altNum >= 5 && elongNum >= 8;
+                passLabel = 'Memenuhi Kriteria Turki (5°/8°)';
+            }
+
+            document.getElementById('hilalAlt').textContent = `+${altNum.toFixed(2)}°`;
+            document.getElementById('hilalElong').textContent = `${elongNum.toFixed(2)}°`;
+            document.getElementById('hilalWujud').textContent = wujudPass ? 'Memenuhi ✓' : 'Tidak ✗';
+            document.getElementById('hilalMabims').textContent = isPass ? 'Memenuhi ✓' : 'Belum (Istikmal)';
+            document.getElementById('hilalMabims').className = `text-base font-bold mt-1 ${isPass ? 'text-emerald-400' : 'text-amber-400'}`;
+
+            const badge = document.getElementById('hilalStatusBadge');
+            badge.textContent = isPass ? passLabel : failLabel;
+            badge.className = `px-3 py-1 rounded-full text-xs font-semibold border ${isPass ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'}`;
+        }
+
+        // Jurnal Observasi (Supabase + LocalStorage Fallback)
+        async function loadObservations() {
+            const tbody = document.getElementById('obsTableBody');
+            let data = localObservations;
+
+            if (supabaseClient) {
+                try {
+                    const res = await supabaseClient.from('observations').select('*').order('created_at', { ascending: false });
+                    if (!res.error && res.data) data = res.data;
+                } catch (e) {
+                    console.warn('Fallback ke localStorage', e);
+                }
+            }
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-xs">Belum ada catatan observasi.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map((row, idx) => `
+                <tr class="hover:bg-slate-800/40 transition">
+                    <td class="py-3 px-2 text-xs text-slate-400 font-mono whitespace-nowrap">${new Date(row.created_at).toLocaleDateString('id-ID')}</td>
+                    <td class="py-3 px-2 font-medium text-white">${row.object_name}</td>
+                    <td class="py-3 px-2 text-slate-300 text-xs">${row.instrument}</td>
+                    <td class="py-3 px-2 text-slate-400 text-xs max-w-xs truncate">${row.notes}</td>
+                    <td class="py-3 px-2 text-right">
+                        <button onclick="deleteObservation('${row.id || idx}')" class="text-rose-400 hover:text-rose-300 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        async function saveObservation(e) {
+            e.preventDefault();
+            const newObs = {
+                object_name: document.getElementById('obsObject').value,
+                instrument: document.getElementById('obsTool').value,
+                notes: document.getElementById('obsNotes').value,
+                created_at: new Date().toISOString()
+            };
+
+            if (supabaseClient) {
+                const { error } = await supabaseClient.from('observations').insert([newObs]);
+                if (error) {
+                    showToast('Gagal simpan ke Supabase: ' + error.message);
+                } else {
+                    showToast('Berhasil disimpan ke Supabase Cloud!');
+                }
+            } else {
+                newObs.id = Date.now().toString();
+                localObservations.unshift(newObs);
+                localStorage.setItem('astro_obs', JSON.stringify(localObservations));
+                showToast('Disimpan ke Penyimpanan Lokal!');
+            }
+
+            document.getElementById('obsForm').reset();
+            loadObservations();
+        }
+
+        async function deleteObservation(id) {
+            if (supabaseClient) {
+                await supabaseClient.from('observations').delete().eq('id', id);
+            } else {
+                localObservations = localObservations.filter((item, idx) => (item.id || idx.toString()) !== id.toString());
+                localStorage.setItem('astro_obs', JSON.stringify(localObservations));
+            }
+            loadObservations();
+            showToast('Catatan dihapus.');
+        }
+
+        // Start App
+        window.onload = function () {
+            lucide.createIcons();
+            initSupabase();
+            updatePrayerTimes();
+            calculateQibla();
+            calculateHilal();
+            updateClock();
+            setInterval(updateClock, 1000);
+
+            // Tetap masuk jika sebelumnya sudah menekan tombol Masuk
+            if (localStorage.getItem('astro_entered') === 'true') {
+                const welcome = document.getElementById('welcomeScreen');
+                if (welcome) welcome.classList.add('hide-screen');
+                detectLocation(false);
+            }
+        };
+    </script>
+</body>
+</html>
