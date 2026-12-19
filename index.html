@@ -288,8 +288,21 @@
                     </div>
                 </div>
 
-                <div class="mt-4 flex">
+                <div class="mt-4 flex flex-wrap items-center gap-2">
                     <span id="hilalStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">-</span>
+                </div>
+
+                <!-- Kesimpulan Tanggal 1 Hijriyah ke Kalender Masehi -->
+                <div class="mt-4 rounded-2xl p-4 bg-slate-900/80 border border-emerald-500/20">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="calendar-check" class="w-4 h-4 text-emerald-400"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Kesimpulan Awal Bulan Hijriyah</p>
+                            <p id="hilalConclusionText" class="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed">-</p>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -628,7 +641,6 @@
         }
 
         function handleFallbackOrientation(event) {
-            // Jangan timpa data jika perangkat sudah mengirim deviceorientationabsolute
             if (useAbsoluteOrientation) return;
 
             let heading = null;
@@ -644,7 +656,6 @@
         }
 
         function applyCompassHeading(rawHeading) {
-            // Low-pass filter dengan penanganan wrap-around sudut 360° -> 0°
             if (smoothedHeading === null) {
                 smoothedHeading = rawHeading;
             } else {
@@ -654,11 +665,9 @@
 
             const heading = smoothedHeading;
 
-            // Putar piringan kompas berlawanan arah hadap HP agar huruf U selalu menunjuk Utara asli
             document.getElementById('compassDial').style.transform = `rotate(${-heading}deg)`;
             document.getElementById('compassHeadingInfo').textContent = `Arah HP: ${Math.round(heading)}° | Kiblat: ${Math.round(currentQiblaDeg)}°`;
 
-            // Hitung selisih sudut antara arah atas HP dengan arah Kiblat (-180 s/d +180)
             const diff = ((currentQiblaDeg - heading + 540) % 360) - 180;
             const badge = document.getElementById('qiblaStatusBadge');
             const ring = document.getElementById('compassRing');
@@ -721,9 +730,34 @@
             showToast('Kompas aktif! Pegang HP mendatar.');
         }
 
-        // Hisab 1 Hijriyah + Pilihan Kriteria Hilal
+        // Konversi Tanggal 1 Hijriyah ke Tanggal Masehi
+        function hijriToGregorianDate(hYear, hMonth, hDay = 1) {
+            const jd = Math.floor((11 * hYear + 3) / 30) +
+                354 * hYear +
+                30 * hMonth -
+                Math.floor((hMonth - 1) / 2) +
+                hDay +
+                1948440 - 385;
+
+            let l = jd + 68569;
+            const n = Math.floor((4 * l) / 146097);
+            l = l - Math.floor((146097 * n + 3) / 4);
+            const i = Math.floor((4000 * (l + 1)) / 1461001);
+            l = l - Math.floor((1461 * i) / 4) + 31;
+            const j = Math.floor((80 * l) / 2447);
+            const day = l - Math.floor((2447 * j) / 80);
+            l = Math.floor(j / 11);
+            const month = j + 2 - 12 * l;
+            const year = 100 * (n - 49) + i + l;
+
+            return new Date(year, month - 1, day);
+        }
+
+        // Hisab 1 Hijriyah + Pilihan Kriteria Hilal + Kesimpulan Tanggal Masehi
         function calculateHilal() {
-            const month = parseInt(document.getElementById('hijriMonthSelect').value);
+            const monthSelect = document.getElementById('hijriMonthSelect');
+            const month = parseInt(monthSelect.value);
+            const monthName = monthSelect.options[monthSelect.selectedIndex].text;
             const year = parseInt(document.getElementById('hijriYearInput').value) || 1448;
             const criteria = document.getElementById('hilalCriteriaSelect').value;
 
@@ -758,6 +792,24 @@
             const badge = document.getElementById('hilalStatusBadge');
             badge.textContent = isPass ? passLabel : failLabel;
             badge.className = `px-3 py-1 rounded-full text-xs font-semibold border ${isPass ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'}`;
+
+            const gregorianDate = hijriToGregorianDate(year, month, 1);
+            if (!isPass) {
+                gregorianDate.setDate(gregorianDate.getDate() + 1);
+            }
+            const masehiFormatted = gregorianDate.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+
+            const conclusionEl = document.getElementById('hilalConclusionText');
+            const statusKet = isPass
+                ? 'kriteria hilal terpenuhi'
+                : 'kriteria hilal belum terpenuhi sehingga bulan berjalan digenapkan menjadi 30 hari (istikmal)';
+
+            conclusionEl.innerHTML = `Perkiraan <span class="text-emerald-400 font-semibold">1 ${monthName} ${year} H</span> jatuh pada <span class="text-white font-semibold">${masehiFormatted} M</span> (karena ${statusKet}).`;
         }
 
         // Jurnal Observasi (Supabase + LocalStorage Fallback)
@@ -841,7 +893,6 @@
             updateClock();
             setInterval(updateClock, 1000);
 
-            // Tetap masuk jika sebelumnya sudah menekan tombol Masuk
             if (localStorage.getItem('astro_entered') === 'true') {
                 const welcome = document.getElementById('welcomeScreen');
                 if (welcome) welcome.classList.add('hide-screen');
