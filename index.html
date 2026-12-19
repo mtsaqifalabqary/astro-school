@@ -573,6 +573,10 @@
         let prayerTimesToday = {};
         let compassActive = false;
 
+        // >>> MASUKKAN SUPABASE URL & ANON KEY ANDA DI SINI <<<
+        const DEFAULT_SUPABASE_URL = ''; // Contoh: 'https://xyzcompany.supabase.co'
+        const DEFAULT_SUPABASE_KEY = ''; // Contoh: 'eyJhbGciOiJIUzI1NiIsInR5cCI6...'
+
         // Inisialisasi Ikon
         lucide.createIcons();
 
@@ -592,10 +596,10 @@
             }
         }
 
-        // Load Supabase Config jika ada
+        // Load Supabase Config jika ada (prioritas: localStorage, fallback: konstanta di kode)
         function initSupabase() {
-            const url = localStorage.getItem('sb_url');
-            const key = localStorage.getItem('sb_key');
+            const url = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
+            const key = localStorage.getItem('sb_key') || DEFAULT_SUPABASE_KEY;
             if (url && key) {
                 try {
                     supabaseClient = window.supabase.createClient(url, key);
