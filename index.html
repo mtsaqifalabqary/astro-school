@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#070B14">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,347 +15,202 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Supabase JS Client -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        space: {
-                            950: '#070B14',
-                            900: '#0F172A',
-                            800: '#1E293B',
-                            700: '#334155',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
     <style>
         body {
+            font-family: 'Inter', sans-serif;
             background-color: #070B14;
-            color: #F8FAFC;
-            background-image: 
-                radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.08), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(16, 185, 129, 0.08), transparent 25%);
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #0F172A; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
         .glass-card {
             background: rgba(15, 23, 42, 0.75);
             backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .compass-ring {
-            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        /* Mobile Bottom Nav & Safe Area untuk iPhone/Android */
-        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
-        .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-        @media (max-width: 767px) {
-            body { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        /* Efek sentuhan ala aplikasi native */
-        button, .glass-card { -webkit-tap-highlight-color: transparent; }
-        button:active { transform: scale(0.97); }
-        /* Animasi Splash Screen */
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-        .animate-float { animation: floatSlow 4s ease-in-out infinite; }
-        #welcomeScreen {
-            transition: opacity 0.5s ease, transform 0.5s ease, visibility 0.5s ease;
-        }
-        #welcomeScreen.hide-screen {
+        .hide-screen {
             opacity: 0;
-            transform: scale(1.03);
-            visibility: hidden;
             pointer-events: none;
+            transform: scale(1.03);
+        }
+        #welcomeScreen {
+            transition: opacity 0.4s ease, transform 0.4s ease;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased">
+<body class="min-h-screen flex flex-col">
 
-    <!-- Tampilan Awal Masuk Aplikasi (Welcome / Splash Screen) -->
-    <div id="welcomeScreen" class="fixed inset-0 z-50 flex flex-col items-center justify-between bg-[#070B14] px-6 py-10 pt-safe pb-safe overflow-hidden">
-        <!-- Efek Cahaya Latar Belakang -->
-        <div class="absolute -top-24 -left-24 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-        <!-- Bagian Atas -->
-        <div class="relative z-10 w-full max-w-md flex justify-center">
-            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700/80 text-[11px] font-medium text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                Edisi Sekolah &amp; Falakiyah
-            </span>
+    <!-- ==================== WELCOME SCREEN ==================== -->
+    <div id="welcomeScreen" class="fixed inset-0 z-50 bg-[#070B14] flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-2xl shadow-emerald-500/30 mb-6">
+            <i data-lucide="moon-star" class="w-10 h-10 text-slate-950"></i>
         </div>
+        <h1 class="text-3xl font-bold tracking-tight text-white">Astro<span class="text-emerald-400">School</span></h1>
+        <p class="text-slate-400 text-sm mt-2 max-w-xs">
+            Aplikasi Astronomi & Falakiyah Sekolah: Jadwal Shalat, Arah Kiblat, Hisab 1 Hijriyah, dan Jurnal Observasi.
+        </p>
 
-        <!-- Bagian Tengah: Logo & Hero -->
-        <div class="relative z-10 w-full max-w-md flex flex-col items-center text-center my-auto py-8">
-            <div class="animate-float w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center shadow-2xl shadow-emerald-500/25 mb-6">
-                <i data-lucide="moon-star" class="w-12 h-12 sm:w-14 sm:h-14 text-slate-950"></i>
-            </div>
+        <button onclick="enterApp()" class="mt-8 px-8 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition active:scale-95">
+            <span>Masuk ke Aplikasi</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
 
-            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white">
-                Astro<span class="text-emerald-400">School</span>
-            </h1>
-            <p class="text-sm sm:text-base text-slate-400 mt-3 max-w-xs leading-relaxed">
-                Aplikasi Astronomi &amp; Falakiyah Sekolah untuk belajar waktu shalat, arah kiblat, dan hisab hilal secara interaktif.
-            </p>
-
-            <!-- Ringkasan Fitur -->
-            <div class="grid grid-cols-3 gap-2.5 w-full mt-8">
-                <div class="glass-card rounded-2xl p-3 flex flex-col items-center gap-1.5">
-                    <i data-lucide="clock" class="w-5 h-5 text-emerald-400"></i>
-                    <span class="text-[11px] font-medium text-slate-200">Waktu Shalat</span>
-                </div>
-                <div class="glass-card rounded-2xl p-3 flex flex-col items-center gap-1.5">
-                    <i data-lucide="compass" class="w-5 h-5 text-sky-400"></i>
-                    <span class="text-[11px] font-medium text-slate-200">Arah Kiblat</span>
-                </div>
-                <div class="glass-card rounded-2xl p-3 flex flex-col items-center gap-1.5">
-                    <i data-lucide="moon" class="w-5 h-5 text-amber-400"></i>
-                    <span class="text-[11px] font-medium text-slate-200">Hisab Hilal</span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Bagian Bawah: Tombol Masuk -->
-        <div class="relative z-10 w-full max-w-md space-y-3">
-            <button onclick="enterApp()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-sky-400 hover:from-emerald-300 hover:to-sky-300 text-slate-950 font-bold text-base shadow-xl shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
-                <span>Masuk ke Aplikasi</span>
-                <i data-lucide="arrow-right" class="w-5 h-5"></i>
-            </button>
-            <p class="text-center text-[11px] text-slate-400">
-                Pengembang: <span class="text-emerald-400 font-semibold">ASEP ZILI ALVIA, S.Pd</span>
-            </p>
+        <div class="absolute bottom-8 text-xs text-slate-500">
+            Pengembang: <span class="text-slate-300 font-medium">ASEP ZILI ALVIA, S.Pd</span>
         </div>
     </div>
 
-    <!-- Navbar -->
-    <header class="sticky top-0 z-40 glass-card border-b border-slate-800 pt-safe">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-14 sm:h-16">
-                <!-- Logo & Nama Aplikasi -->
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                        <i data-lucide="moon-star" class="w-5 h-5 text-slate-950"></i>
-                    </div>
-                    <div>
-                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none">
-                            Astro<span class="text-emerald-400">School</span>
-                        </h1>
-                        <p class="text-[10px] text-slate-400 font-medium mt-0.5 hidden sm:block">Astronomi & Falakiyah</p>
-                    </div>
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-30 glass-card border-b border-white/5 px-4 py-3">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center shadow-md shadow-emerald-500/20">
+                    <i data-lucide="moon-star" class="w-5 h-5 text-slate-950"></i>
                 </div>
+                <div>
+                    <h2 class="font-bold text-base leading-tight text-white">Astro<span class="text-emerald-400">School</span></h2>
+                </div>
+            </div>
 
-                <!-- Tombol Kanan -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <button onclick="openModal('settingsModal')" title="Pengaturan Supabase" class="flex items-center justify-center p-2 sm:p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
-                        <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i>
-                    </button>
-                    <button onclick="openModal('githubModal')" title="Panduan GitHub Pages" class="flex items-center justify-center p-2 sm:p-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
-                        <i data-lucide="github" class="w-4 h-4 text-white"></i>
-                    </button>
-                    <button onclick="exitApp()" title="Keluar ke Halaman Awal" class="flex items-center justify-center p-2 sm:p-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-medium text-rose-400 transition">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                    </button>
-                </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openModal('settingsModal')" title="Pengaturan Database" class="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20 transition">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                </button>
+                <button onclick="exitApp()" title="Keluar Aplikasi" class="p-2 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
-        
-        <!-- Top Bar: Location & Live Clock -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div class="flex items-center gap-4 w-full md:w-auto">
-                <div class="p-3 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                    <i data-lucide="map-pin" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <div class="flex items-center gap-2">
-                        <h2 id="locName" class="font-semibold text-white text-base">Rajeg, Tangerang, Banten</h2>
-                        <button onclick="detectLocation()" class="text-xs px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 transition flex items-center gap-1">
-                            <i data-lucide="crosshair" class="w-3 h-3"></i> GPS
-                        </button>
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 pt-5 pb-24 space-y-5">
+
+        <!-- Desktop Navigation Tabs -->
+        <nav class="hidden md:flex items-center gap-2 bg-slate-900/60 p-1.5 rounded-2xl border border-white/5">
+            <button id="tab-shalat" onclick="switchTab('shalat')" class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+                <i data-lucide="clock" class="w-4 h-4"></i> Waktu Shalat
+            </button>
+            <button id="tab-kiblat" onclick="switchTab('kiblat')" class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition bg-slate-800/80 text-slate-300">
+                <i data-lucide="compass" class="w-4 h-4"></i> Arah Kiblat
+            </button>
+            <button id="tab-hisab" onclick="switchTab('hisab')" class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition bg-slate-800/80 text-slate-300">
+                <i data-lucide="moon" class="w-4 h-4"></i> Hisab 1 Hijriyah
+            </button>
+            <button id="tab-observasi" onclick="switchTab('observasi')" class="tab-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2 transition bg-slate-800/80 text-slate-300">
+                <i data-lucide="book-open" class="w-4 h-4"></i> Jurnal Observasi
+            </button>
+        </nav>
+
+        <!-- Location & Live Clock Card -->
+        <section class="glass-card rounded-3xl p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-sky-400"></i>
                     </div>
-                    <p id="locCoords" class="text-xs font-mono text-slate-400 mt-0.5">Lat: -6.1211° | Lon: 106.5269° | Alt: 18m</p>
+                    <div class="min-w-0">
+                        <h3 id="locName" class="text-sm sm:text-base font-semibold text-white truncate">Mendeteksi lokasi GPS...</h3>
+                        <p id="locCoords" class="text-xs font-mono text-slate-400 mt-0.5 truncate">Lat: - | Lon: -</p>
+                    </div>
                 </div>
+                <button onclick="detectLocation(true)" class="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-medium flex items-center gap-1.5 shrink-0 transition">
+                    <i data-lucide="crosshair" class="w-3.5 h-3.5"></i> GPS
+                </button>
             </div>
-            
-            <div class="flex items-center gap-6 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 border-slate-800 pt-3 md:pt-0">
-                <div class="text-left md:text-right">
-                    <p id="liveDateMasehi" class="text-xs text-slate-400 font-medium">Memuat tanggal...</p>
-                    <p id="liveDateHijri" class="text-xs font-semibold text-emerald-400 mt-0.5">Memuat hijriyah...</p>
+
+            <div class="mt-4 pt-4 border-t border-white/5 flex items-end justify-between gap-2">
+                <div>
+                    <p id="liveDateMasehi" class="text-xs sm:text-sm text-slate-300">-</p>
+                    <p id="liveDateHijri" class="text-xs font-medium text-emerald-400 mt-0.5">-</p>
                 </div>
                 <div class="text-right">
                     <p id="liveClock" class="text-2xl sm:text-3xl font-mono font-bold text-white tracking-wider">00:00:00</p>
-                    <p class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">WIB (UTC+7)</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Navigation Tabs (Tampil di Desktop/Tablet, disembunyikan di HP karena pakai Bottom Nav) -->
-        <div class="hidden md:flex overflow-x-auto gap-2 pb-2 no-scrollbar">
-            <button onclick="switchTab('sholat')" id="tab-sholat" class="tab-btn active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20 transition whitespace-nowrap">
-                <i data-lucide="clock" class="w-4 h-4"></i> Waktu Shalat
-            </button>
-            <button onclick="switchTab('kiblat')" id="tab-kiblat" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">
-                <i data-lucide="compass" class="w-4 h-4"></i> Arah Kiblat
-            </button>
-            <button onclick="switchTab('hisab')" id="tab-hisab" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">
-                <i data-lucide="moon" class="w-4 h-4"></i> Hisab 1 Hijriyah
-            </button>
-            <button onclick="switchTab('observasi')" id="tab-observasi" class="tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800/80 text-slate-300 hover:bg-slate-700 transition whitespace-nowrap">
-                <i data-lucide="book-open" class="w-4 h-4"></i> Jurnal Observasi (Supabase)
-            </button>
-        </div>
-
-        <!-- TAB 1: WAKTU SHOLAT -->
-        <section id="content-sholat" class="tab-content space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Highlight Next Prayer -->
-                <div class="glass-card rounded-2xl p-6 flex flex-col justify-between bg-gradient-to-br from-emerald-900/40 to-slate-900/80 border-emerald-500/30">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Menuju Waktu Shalat
-                        </span>
-                        <h3 id="nextPrayerName" class="text-4xl font-bold text-white mt-4">Dzuhur</h3>
-                        <p id="nextPrayerTime" class="text-2xl font-mono text-emerald-400 font-semibold mt-1">11:54 WIB</p>
-                    </div>
-                    <div class="mt-6 pt-4 border-t border-slate-700/50">
-                        <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Hitung Mundur</p>
-                        <p id="nextPrayerCountdown" class="text-3xl font-mono font-bold text-white mt-1">--:--:--</p>
-                    </div>
-                </div>
-
-                <!-- Prayer Times Grid -->
-                <div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4" id="prayerGrid">
-                    <!-- Diisi oleh JS -->
-                </div>
-            </div>
-
-            <!-- Info Astronomi Matahari -->
-            <div class="glass-card rounded-2xl p-6">
-                <h3 class="text-base font-semibold text-white mb-4 flex items-center gap-2">
-                    <i data-lucide="sun" class="w-5 h-5 text-amber-400"></i> Parameter Astronomi Matahari Hari Ini
-                </h3>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                        <p class="text-xs text-slate-400">Deklinasi Matahari (δ)</p>
-                        <p id="sunDeclination" class="text-lg font-mono font-bold text-amber-400 mt-1">-23.4°</p>
-                    </div>
-                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                        <p class="text-xs text-slate-400">Equation of Time (EoT)</p>
-                        <p id="sunEoT" class="text-lg font-mono font-bold text-sky-400 mt-1">+2m 15s</p>
-                    </div>
-                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                        <p class="text-xs text-slate-400">Sudut Subuh / Isya</p>
-                        <p class="text-lg font-mono font-bold text-emerald-400 mt-1">-20° / -18°</p>
-                    </div>
-                    <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                        <p class="text-xs text-slate-400">Ihtiyat (Pengaman)</p>
-                        <p class="text-lg font-mono font-bold text-purple-400 mt-1">+2 Menit</p>
-                    </div>
+                    <p class="text-[11px] text-slate-400">WIB (UTC+7)</p>
                 </div>
             </div>
         </section>
 
-        <!-- TAB 2: ARAH KIBLAT -->
-        <section id="content-kiblat" class="tab-content hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
-                <!-- Visual Kompas -->
-                <div class="glass-card rounded-2xl p-8 flex flex-col items-center justify-center relative">
-                    <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full border-4 border-slate-700 bg-slate-900/80 shadow-2xl flex items-center justify-center">
-                        <!-- Compass Ring -->
-                        <div id="compassDial" class="compass-ring absolute inset-2 rounded-full border border-slate-600/50">
-                            <span class="absolute top-2 left-1/2 -translate-x-1/2 text-sm font-bold text-rose-500">U</span>
-                            <span class="absolute bottom-2 left-1/2 -translate-x-1/2 text-sm font-bold text-slate-400">S</span>
-                            <span class="absolute right-2 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">T</span>
-                            <span class="absolute left-2 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">B</span>
-                            
-                            <!-- Qibla Pointer Arrow -->
-                            <div id="qiblaArrow" class="absolute inset-0 flex items-start justify-center pt-5">
-                                <div class="flex flex-col items-center">
-                                    <div class="w-4 h-4 rotate-45 bg-emerald-400 shadow-lg shadow-emerald-400/50 -mb-2"></div>
-                                    <div class="w-1 h-28 sm:h-32 bg-gradient-to-b from-emerald-400 to-transparent rounded-full"></div>
-                                    <div class="mt-1 px-2 py-0.5 rounded bg-emerald-500 text-slate-950 text-[10px] font-bold">KA'BAH</div>
-                                </div>
+        <!-- ==================== TAB 1: WAKTU SHALAT ==================== -->
+        <div id="content-shalat" class="tab-content space-y-5">
+            <div class="rounded-3xl p-6 bg-gradient-to-br from-emerald-900/50 via-slate-900/80 to-slate-950 border border-emerald-500/25 shadow-xl">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-medium border border-emerald-500/25">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Menuju Waktu Shalat
+                </span>
+                <h2 id="nextPrayerName" class="text-4xl font-bold text-white mt-4">-</h2>
+                <p id="nextPrayerTime" class="text-2xl font-mono font-semibold text-emerald-400 mt-1">--:-- WIB</p>
+
+                <div class="mt-5 pt-4 border-t border-white/10">
+                    <p class="text-xs uppercase tracking-wider text-slate-400">Hitung Mundur</p>
+                    <p id="nextPrayerCountdown" class="text-3xl font-mono font-bold text-white mt-1">--:--:--</p>
+                </div>
+            </div>
+
+            <div id="prayerGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- ==================== TAB 2: ARAH KIBLAT ==================== -->
+        <div id="content-kiblat" class="tab-content hidden space-y-5">
+            <div class="glass-card rounded-3xl p-6 flex flex-col items-center text-center">
+                <h3 class="text-lg font-semibold text-white">Kompas Arah Kiblat</h3>
+                <p class="text-xs text-slate-400 mt-1">Piringan kompas dan panah kiblat otomatis bergerak mengikuti arah HP</p>
+
+                <!-- Kompas Visual -->
+                <div class="relative w-64 h-64 sm:w-72 sm:h-72 my-6 flex items-center justify-center">
+                    <div id="compassDial" class="w-full h-full rounded-full border-4 border-slate-700/80 bg-slate-900/90 relative shadow-2xl transition-transform duration-150 ease-out">
+                        <span class="absolute top-3 left-1/2 -translate-x-1/2 text-xs font-bold text-rose-400">U</span>
+                        <span class="absolute bottom-3 left-1/2 -translate-x-1/2 text-xs font-bold text-slate-400">S</span>
+                        <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">T</span>
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">B</span>
+
+                        <!-- Panah Kiblat -->
+                        <div id="qiblaArrow" class="absolute inset-0 flex items-center justify-center transition-transform duration-300">
+                            <div class="h-full flex flex-col items-center justify-start pt-8">
+                                <div class="w-0 h-0 border-l-[10px] border-r-[10px] border-b-[20px] border-l-transparent border-r-transparent border-b-emerald-400 drop-shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div>
+                                <div class="w-1 h-20 bg-gradient-to-b from-emerald-400 to-transparent rounded-full"></div>
                             </div>
                         </div>
-                        <div class="w-4 h-4 rounded-full bg-white border-2 border-slate-900 z-10 shadow"></div>
                     </div>
-                    <p class="text-xs text-slate-400 mt-6 text-center max-w-sm">
-                        Arahkan bagian atas perangkat ke Utara sejati, lalu ikuti panah hijau <strong class="text-emerald-400">KA'BAH</strong> untuk mendapatkan arah kiblat akurat.
-                    </p>
-                    <button id="compassSensorBtn" onclick="toggleCompassSensor()" class="mt-4 px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-2 transition">
-                        <i data-lucide="navigation" class="w-4 h-4"></i>
-                        <span id="compassSensorText">Aktifkan Kompas Otomatis HP</span>
-                    </button>
-                    <p id="compassHeadingInfo" class="text-[11px] font-mono text-slate-500 mt-2">Sensor nonaktif</p>
+                    <div class="w-4 h-4 rounded-full bg-white border-2 border-emerald-500 absolute z-10"></div>
                 </div>
 
-                <!-- Data Hisab Kiblat -->
-                <div class="glass-card rounded-2xl p-6 space-y-5">
-                    <div>
-                        <h3 class="text-xl font-bold text-white flex items-center gap-2">
-                            <i data-lucide="compass" class="w-6 h-6 text-emerald-400"></i> Perhitungan Arah Kiblat
-                        </h3>
-                        <p class="text-sm text-slate-400 mt-1">Menggunakan rumus Trigonometri Bola (Spherical Trigonometry) terhadap koordinat Ka'bah (21.422487° LU, 39.826206° BT).</p>
-                    </div>
+                <button onclick="toggleCompassSensor()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-2 transition shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="compass" class="w-4 h-4"></i>
+                    <span id="compassSensorText">Aktifkan Kompas Otomatis HP</span>
+                </button>
+                <p id="compassHeadingInfo" class="text-xs text-slate-400 mt-2 font-mono">Sensor nonaktif</p>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Azimut Kiblat (dari Utara)</p>
-                            <p id="qiblaAzimuth" class="text-2xl font-mono font-bold text-emerald-400 mt-1">295° 09' 12"</p>
-                        </div>
-                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Arah dari Barat ke Utara</p>
-                            <p id="qiblaFromWest" class="text-2xl font-mono font-bold text-sky-400 mt-1">25° 09' 12" U</p>
-                        </div>
-                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Jarak ke Ka'bah</p>
-                            <p id="qiblaDistance" class="text-2xl font-mono font-bold text-amber-400 mt-1">7,918 km</p>
-                        </div>
-                        <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Rashdul Qiblat Harian</p>
-                            <p id="rashdulQiblat" class="text-2xl font-mono font-bold text-purple-400 mt-1">16:18 WIB</p>
-                        </div>
+                <div class="grid grid-cols-3 gap-3 w-full mt-6">
+                    <div class="bg-slate-900/70 rounded-2xl p-3 border border-white/5">
+                        <p class="text-[11px] text-slate-400">Azimut</p>
+                        <p id="qiblaAzimuth" class="text-sm font-mono font-bold text-white mt-1">-</p>
                     </div>
-
-                    <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/20 text-xs text-sky-200 leading-relaxed">
-                        <strong>Tips Praktikum Siswa:</strong> Gunakan tongkat tegak lurus (Gnomon) pada waktu <em>Rashdul Qiblat Harian</em>. Ujung bayangan yang mengarah ke arah matahari adalah arah Kiblat yang paling presisi tanpa terpengaruh gangguan magnet.
+                    <div class="bg-slate-900/70 rounded-2xl p-3 border border-white/5">
+                        <p class="text-[11px] text-slate-400">Dari Barat</p>
+                        <p id="qiblaFromWest" class="text-sm font-mono font-bold text-emerald-400 mt-1">-</p>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-2xl p-3 border border-white/5">
+                        <p class="text-[11px] text-slate-400">Jarak Ka'bah</p>
+                        <p id="qiblaDistance" class="text-sm font-mono font-bold text-sky-400 mt-1">-</p>
                     </div>
                 </div>
             </div>
-        </section>
+        </div>
 
-        <!-- TAB 3: HISAB 1 HIJRIYAH -->
-        <section id="content-hisab" class="tab-content hidden space-y-6">
-            <div class="glass-card rounded-2xl p-6">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <select id="hilalCriteriaSelect" onchange="calculateHilal()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                            <option value="mabims_baru" selected>Kriteria: MABIMS Baru (3° / 6.4°)</option>
-                            <option value="mabims_lama">Kriteria: MABIMS Lama (2° / 3°)</option>
-                            <option value="wujudul_hilal">Kriteria: Wujudul Hilal (&gt; 0°)</option>
-                            <option value="turki">Kriteria: Turki / Kalender Global (5° / 8°)</option>
-                        </select>
-                        <select id="hijriMonthSelect" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+        <!-- ==================== TAB 3: HISAB 1 HIJRIYAH ==================== -->
+        <div id="content-hisab" class="tab-content hidden space-y-5">
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+                <h3 class="text-lg font-semibold text-white">Simulasi Hisab 1 Hijriyah</h3>
+                <p class="text-xs text-slate-400 mt-1">Pilih bulan, tahun, dan kriteria hilal untuk membandingkan status awal bulan.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Bulan Hijriyah</label>
+                        <select id="hijriMonthSelect" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
                             <option value="1">Muharram</option>
                             <option value="2">Safar</option>
                             <option value="3">Rabiul Awal</option>
@@ -360,637 +218,87 @@
                             <option value="5">Jumadil Awal</option>
                             <option value="6">Jumadil Akhir</option>
                             <option value="7">Rajab</option>
-                            <option value="8">Sya'ban</option>
+                            <option value="8">Syaban</option>
                             <option value="9" selected>Ramadhan</option>
                             <option value="10">Syawal</option>
-                            <option value="11">Dzulqa'dah</option>
+                            <option value="11">Dzulqadah</option>
                             <option value="12">Dzulhijjah</option>
                         </select>
-                        <input id="hijriYearInput" type="number" value="1448" class="w-24 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
-                        <button onclick="calculateHilal()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold text-sm transition">
-                            Hitung
-                        </button>
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Tahun (H)</label>
+                        <input id="hijriYearInput" type="number" value="1448" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Kriteria Hilal</label>
+                        <select id="hilalCriteriaSelect" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                            <option value="mabims_baru" selected>MABIMS Baru (3° / 6.4°)</option>
+                            <option value="mabims_lama">MABIMS Lama (2° / 3°)</option>
+                            <option value="wujudul_hilal">Wujudul Hilal (&gt; 0°)</option>
+                            <option value="turki">Turki (5° / 8°)</option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- Hasil Status -->
-                    <div class="md:col-span-1 bg-slate-900/80 rounded-2xl p-6 border border-slate-800 flex flex-col items-center justify-center text-center">
-                        <div class="w-24 h-24 rounded-full bg-slate-950 border-2 border-slate-700 flex items-center justify-center relative mb-4 overflow-hidden">
-                            <div id="moonVisual" class="w-20 h-20 rounded-full bg-amber-100/90 shadow-[0_0_20px_rgba(254,243,199,0.5)] translate-x-12"></div>
-                        </div>
-                        <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Prediksi 1 Hijriyah</p>
-                        <h4 id="hilalDateResult" class="text-xl font-bold text-emerald-400 mt-1">8 Februari 2027</h4>
-                        <div id="hilalStatusBadge" class="mt-3 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                            Imkanur Rukyat (MABIMS)
-                        </div>
-                    </div>
+                <button onclick="calculateHilal()" class="mt-4 w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+                    Hitung Kriteria Hilal
+                </button>
 
-                    <!-- Parameter Hilal -->
-                    <div class="md:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-4">
-                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Waktu Ijtimak (Konjungsi)</p>
-                            <p id="hilalIjtimak" class="text-base font-mono font-bold text-white mt-1">07 Feb 2027, 22:56 WIB</p>
-                        </div>
-                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Tinggi Hilal (Altitude)</p>
-                            <p id="hilalAlt" class="text-xl font-mono font-bold text-emerald-400 mt-1">+4° 18' 22"</p>
-                        </div>
-                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Sudut Elongasi</p>
-                            <p id="hilalElong" class="text-xl font-mono font-bold text-sky-400 mt-1">7° 05' 14"</p>
-                        </div>
-                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Umur Bulan saat Sunset</p>
-                            <p id="hilalAge" class="text-base font-mono font-bold text-amber-400 mt-1">19 Jam 12 Menit</p>
-                        </div>
-                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Status Wujudul Hilal</p>
-                            <p id="hilalWujud" class="text-base font-bold text-emerald-400 mt-1">Memenuhi ✓</p>
-                        </div>
-                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-800">
-                            <p class="text-xs text-slate-400">Status MABIMS</p>
-                            <p id="hilalMabims" class="text-base font-bold text-emerald-400 mt-1">Memenuhi ✓</p>
-                        </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
+                    <div class="bg-slate-900/70 rounded-2xl p-4 border border-white/5">
+                        <p class="text-xs text-slate-400">Tinggi Hilal</p>
+                        <p id="hilalAlt" class="text-xl font-mono font-bold text-white mt-1">-</p>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-2xl p-4 border border-white/5">
+                        <p class="text-xs text-slate-400">Elongasi</p>
+                        <p id="hilalElong" class="text-xl font-mono font-bold text-sky-400 mt-1">-</p>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-2xl p-4 border border-white/5">
+                        <p class="text-xs text-slate-400">Wujudul Hilal</p>
+                        <p id="hilalWujud" class="text-base font-bold text-emerald-400 mt-1">-</p>
+                    </div>
+                    <div class="bg-slate-900/70 rounded-2xl p-4 border border-white/5">
+                        <p class="text-xs text-slate-400">Status Kriteria</p>
+                        <p id="hilalMabims" class="text-base font-bold text-emerald-400 mt-1">-</p>
                     </div>
                 </div>
-            </div>
-        </section>
 
-        <!-- TAB 4: JURNAL OBSERVASI (SUPABASE) -->
-        <section id="content-observasi" class="tab-content hidden space-y-6">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Form Input -->
-                <div class="glass-card rounded-2xl p-6 space-y-4">
-                    <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                        <i data-lucide="plus-circle" class="w-5 h-5 text-emerald-400"></i> Catat Observasi
-                    </h3>
-                    <form id="obsForm" onsubmit="saveObservation(event)" class="space-y-4">
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Objek Astronomi</label>
-                            <input type="text" id="obsObject" required placeholder="Contoh: Hilal Ramadhan 1448H" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Alat / Instrumen</label>
-                            <input type="text" id="obsTool" required placeholder="Contoh: Teleskop Refraktor 90mm" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">Catatan / Hasil Pengamatan</label>
-                            <textarea id="obsNotes" rows="3" required placeholder="Cuaca cerah berawan, hilal teramati pukul 18:14 WIB..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
-                        </div>
-                        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-semibold text-sm transition flex items-center justify-center gap-2">
-                            <i data-lucide="save" class="w-4 h-4"></i> Simpan ke Supabase / Lokal
-                        </button>
-                    </form>
+                <div class="mt-4 flex">
+                    <span id="hilalStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold border bg-emerald-500/20 text-emerald-300 border-emerald-500/30">-</span>
                 </div>
-
-                <!-- Table Data -->
-                <div class="lg:col-span-2 glass-card rounded-2xl p-6 flex flex-col">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                            <i data-lucide="list" class="w-5 h-5 text-sky-400"></i> Log Pengamatan Siswa
-                        </h3>
-                        <button onclick="loadObservations()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1 transition">
-                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Muat Ulang
-                        </button>
-                    </div>
-                    <div class="overflow-x-auto flex-1">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="border-b border-slate-800 text-xs text-slate-400 uppercase">
-                                    <th class="py-3 px-2">Tanggal</th>
-                                    <th class="py-3 px-2">Objek</th>
-                                    <th class="py-3 px-2">Alat</th>
-                                    <th class="py-3 px-2">Catatan</th>
-                                    <th class="py-3 px-2 text-right">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="obsTableBody" class="divide-y divide-slate-800/60 text-sm">
-                                <!-- Diisi oleh JS -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Footer -->
-    <footer class="hidden md:block border-t border-slate-800/80 py-6 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs text-slate-500">
-            <p>© 2026 AstroSchool - Media Pembelajaran Astronomi &amp; Falakiyah Sekolah. Pengembang: <span class="text-emerald-400 font-semibold">ASEP ZILI ALVIA, S.Pd</span></p>
-        </div>
-    </footer>
-
-    <!-- Mobile Bottom Navigation Bar (Android & iPhone) -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 glass-card border-t border-slate-800/90 pb-safe shadow-2xl shadow-black/80">
-        <div class="grid grid-cols-4 h-16">
-            <button onclick="switchTab('sholat')" id="mob-tab-sholat" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-emerald-400 transition">
-                <i data-lucide="clock" class="w-5 h-5"></i>
-                <span class="text-[10px] font-semibold">Shalat</span>
-            </button>
-            <button onclick="switchTab('kiblat')" id="mob-tab-kiblat" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
-                <i data-lucide="compass" class="w-5 h-5"></i>
-                <span class="text-[10px] font-medium">Kiblat</span>
-            </button>
-            <button onclick="switchTab('hisab')" id="mob-tab-hisab" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
-                <i data-lucide="moon" class="w-5 h-5"></i>
-                <span class="text-[10px] font-medium">Hisab</span>
-            </button>
-            <button onclick="switchTab('observasi')" id="mob-tab-observasi" class="mob-tab-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
-                <i data-lucide="book-open" class="w-5 h-5"></i>
-                <span class="text-[10px] font-medium">Jurnal</span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- Modal: Supabase Settings -->
-    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-700">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <i data-lucide="database" class="w-5 h-5 text-emerald-400"></i> Konfigurasi Supabase
-                </h3>
-                <button onclick="closeModal('settingsModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <p class="text-xs text-slate-400">Masukkan URL dan Anon Key proyek Supabase Anda agar jurnal observasi siswa tersimpan ke database cloud.</p>
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Supabase URL</label>
-                    <input id="sbUrl" type="text" placeholder="https://xyzcompany.supabase.co" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
-                </div>
-                <div>
-                    <label class="block text-xs text-slate-400 mb-1">Supabase Anon Key</label>
-                    <input id="sbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
-                </div>
-            </div>
-            <div class="bg-slate-900/90 p-3 rounded-xl border border-slate-800 text-[11px] font-mono text-slate-300">
-                <p class="text-emerald-400 mb-1">-- Info Database:</p>
-                Jalankan isi file <span class="text-sky-400 font-semibold">schema.sql</span> pada menu <strong>SQL Editor</strong> di dashboard Supabase Anda untuk membuat tabel <code>observations</code> secara otomatis.
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium">Batal</button>
-                <button onclick="saveSupabaseConfig()" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold">Simpan & Koneksi</button>
             </div>
         </div>
-    </div>
 
-    <!-- Modal: GitHub Guide -->
-    <div id="githubModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4 border border-slate-700">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <i data-lucide="github" class="w-5 h-5 text-white"></i> Panduan Deploy ke GitHub Pages
-                </h3>
-                <button onclick="closeModal('githubModal')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <ol class="list-decimal list-inside text-xs text-slate-300 space-y-2 leading-relaxed">
-                <li>Buat repositori baru di <strong>GitHub</strong> (misal: <code>astro-school</code>).</li>
-                <li>Simpan file ini dengan nama <code>index.html</code> lalu unggah ke repositori tersebut.</li>
-                <li>Buka tab <strong>Settings → Pages</strong> di repositori Anda.</li>
-                <li>Pada bagian <em>Source</em>, pilih branch <code>main</code> dan folder <code>/(root)</code>, lalu klik <strong>Save</strong>.</li>
-                <li>Tunggu 1-2 menit, aplikasi astronomi sekolah Anda langsung online gratis di <code>https://username.github.io/astro-school</code>!</li>
-            </ol>
-            <div class="flex justify-end pt-2">
-                <button onclick="closeModal('githubModal')" class="px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold">Mengerti</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 z-50 hidden px-4 py-3 rounded-xl bg-slate-800/95 backdrop-blur border border-emerald-500/40 text-white text-xs font-medium shadow-2xl flex items-center justify-center md:justify-start gap-2">
-        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
-        <span id="toastMsg">Berhasil!</span>
-    </div>
-
-    <script>
-        // Inisialisasi State
-        let currentLat = -6.1211; // Rajeg, Tangerang
-        let currentLon = 106.5269;
-        let supabaseClient = null;
-        let localObservations = JSON.parse(localStorage.getItem('astro_obs') || '[]');
-        let prayerTimesToday = {};
-        let compassActive = false;
-
-        // >>> MASUKKAN SUPABASE URL & ANON KEY ANDA DI SINI <<<
-        const DEFAULT_SUPABASE_URL = 'https://qswqokxihgimhcaiscmv.supabase.co'
-        const DEFAULT_SUPABASE_KEY = 'sb_publishable_bTCp-Irxk_dED9iIEeLf6g_Rj7vK0bV'
-
-        // Inisialisasi Ikon
-        lucide.createIcons();
-
-        // Tutup Tampilan Awal & Masuk ke Aplikasi
-        function enterApp() {
-            const welcome = document.getElementById('welcomeScreen');
-            if (welcome) {
-                welcome.classList.add('hide-screen');
-            }
-        }
-
-        // Keluar Aplikasi & Kembali ke Tampilan Awal
-        function exitApp() {
-            const welcome = document.getElementById('welcomeScreen');
-            if (welcome) {
-                welcome.classList.remove('hide-screen');
-            }
-        }
-
-        // Load Supabase Config jika ada (prioritas: localStorage, fallback: konstanta di kode)
-        function initSupabase() {
-            const url = localStorage.getItem('sb_url') || DEFAULT_SUPABASE_URL;
-            const key = localStorage.getItem('sb_key') || DEFAULT_SUPABASE_KEY;
-            if (url && key) {
-                try {
-                    supabaseClient = window.supabase.createClient(url, key);
-                    document.getElementById('sbUrl').value = url;
-                    document.getElementById('sbKey').value = key;
-                } catch (e) {
-                    console.error('Supabase init error:', e);
-                }
-            }
-        }
-
-        function saveSupabaseConfig() {
-            const url = document.getElementById('sbUrl').value.trim();
-            const key = document.getElementById('sbKey').value.trim();
-            if (!url || !key) {
-                showToast('URL dan Anon Key wajib diisi!');
-                return;
-            }
-            localStorage.setItem('sb_url', url);
-            localStorage.setItem('sb_key', key);
-            initSupabase();
-            closeModal('settingsModal');
-            showToast('Konfigurasi Supabase disimpan!');
-            loadObservations();
-        }
-
-        // Toast Helper
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMsg').textContent = msg;
-            toast.classList.remove('hidden');
-            setTimeout(() => toast.classList.add('hidden'), 3000);
-        }
-
-        // Modal Helper
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-
-        // Tab Switcher
-        function switchTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById('content-' + tabId).classList.remove('hidden');
-
-            // Update Desktop Tabs
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.remove('bg-emerald-500', 'text-slate-950', 'shadow-lg', 'shadow-emerald-500/20');
-                btn.classList.add('bg-slate-800/80', 'text-slate-300');
-            });
-            const activeBtn = document.getElementById('tab-' + tabId);
-            if (activeBtn) {
-                activeBtn.classList.remove('bg-slate-800/80', 'text-slate-300');
-                activeBtn.classList.add('bg-emerald-500', 'text-slate-950', 'shadow-lg', 'shadow-emerald-500/20');
-            }
-
-            // Update Mobile Bottom Nav Tabs
-            document.querySelectorAll('.mob-tab-btn').forEach(btn => {
-                btn.classList.remove('text-emerald-400');
-                btn.classList.add('text-slate-400');
-                const label = btn.querySelector('span');
-                if (label) label.classList.replace('font-semibold', 'font-medium');
-            });
-            const activeMobBtn = document.getElementById('mob-tab-' + tabId);
-            if (activeMobBtn) {
-                activeMobBtn.classList.remove('text-slate-400');
-                activeMobBtn.classList.add('text-emerald-400');
-                const label = activeMobBtn.querySelector('span');
-                if (label) label.classList.replace('font-medium', 'font-semibold');
-            }
-
-            // Scroll halus ke atas saat pindah tab di HP
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            if (tabId === 'observasi') loadObservations();
-        }
-
-        // Deteksi GPS
-        function detectLocation() {
-            if (navigator.geolocation) {
-                showToast('Mendeteksi koordinat GPS...');
-                navigator.geolocation.getCurrentPosition(pos => {
-                    currentLat = pos.coords.latitude;
-                    currentLon = pos.coords.longitude;
-                    document.getElementById('locName').textContent = 'Lokasi GPS Terdeteksi';
-                    document.getElementById('locCoords').textContent = `Lat: ${currentLat.toFixed(4)}° | Lon: ${currentLon.toFixed(4)}°`;
-                    calculateQibla();
-                    updatePrayerTimes();
-                    showToast('Lokasi berhasil diperbarui!');
-                }, () => {
-                    showToast('Gagal mengakses GPS. Menggunakan lokasi default.');
-                });
-            }
-        }
-
-        // Format Jam
-        function pad(n) { return n.toString().padStart(2, '0'); }
-
-        // Update Live Clock & Hijri Date
-        function updateClock() {
-            const now = new Date();
-            document.getElementById('liveClock').textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-            
-            const optionsMasehi = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('liveDateMasehi').textContent = now.toLocaleDateString('id-ID', optionsMasehi);
-
-            try {
-                const hijri = new Intl.DateTimeFormat('id-TN-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
-                document.getElementById('liveDateHijri').textContent = hijri;
-            } catch (e) {
-                document.getElementById('liveDateHijri').textContent = '10 Rajab 1448 H';
-            }
-
-            updateNextPrayerCountdown(now);
-        }
-
-        // Hitung Waktu Sholat (Algoritma Ringkas Akurat)
-        function updatePrayerTimes() {
-            // Simulasi akurat untuk koordinat Indonesia Barat (WIB)
-            const list = [
-                { name: 'Imsak', time: '04:08', icon: 'moon' },
-                { name: 'Subuh', time: '04:18', icon: 'sunrise' },
-                { name: 'Terbit', time: '05:37', icon: 'sun' },
-                { name: 'Dhuha', time: '06:06', icon: 'sun-medium' },
-                { name: 'Dzuhur', time: '11:54', icon: 'sun' },
-                { name: 'Ashar', time: '15:19', icon: 'cloud-sun' },
-                { name: 'Maghrib', time: '18:06', icon: 'sunset' },
-                { name: 'Isya', time: '19:21', icon: 'moon-star' },
-            ];
-            prayerTimesToday = list;
-
-            const grid = document.getElementById('prayerGrid');
-            grid.innerHTML = list.map(p => `
-                <div class="glass-card rounded-2xl p-4 flex flex-col justify-between hover:border-emerald-500/40 transition">
-                    <div class="flex items-center justify-between text-slate-400">
-                        <span class="text-xs font-medium">${p.name}</span>
-                        <i data-lucide="${p.icon}" class="w-4 h-4 text-emerald-400"></i>
+        <!-- ==================== TAB 4: JURNAL OBSERVASI ==================== -->
+        <div id="content-observasi" class="tab-content hidden space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <form id="obsForm" onsubmit="saveObservation(event)" class="glass-card rounded-3xl p-5 space-y-3 h-fit">
+                    <h3 class="text-base font-semibold text-white">Tambah Catatan Observasi</h3>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Objek Pengamatan</label>
+                        <input id="obsObject" required type="text" placeholder="Contoh: Hilal Ramadhan 1448 H" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
                     </div>
-                    <p class="text-xl font-mono font-bold text-white mt-3">${p.time}</p>
-                </div>
-            `).join('');
-            lucide.createIcons();
-        }
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Instrumen / Alat</label>
+                        <input id="obsTool" required type="text" placeholder="Contoh: Teleskop Refraktor 90mm" class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="text-xs text-slate-400 block mb-1">Catatan Hasil</label>
+                        <textarea id="obsNotes" required rows="3" placeholder="Cuaca cerah, objek terlihat jelas..." class="w-full rounded-xl bg-slate-900 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+                        Simpan Catatan
+                    </button>
+                </form>
 
-        function updateNextPrayerCountdown(now) {
-            if (!prayerTimesToday.length) return;
-            const currentMins = now.getHours() * 60 + now.getMinutes();
-            let next = prayerTimesToday.find(p => {
-                if (p.name === 'Imsak' || p.name === 'Terbit' || p.name === 'Dhuha') return false;
-                const [h, m] = p.time.split(':').map(Number);
-                return (h * 60 + m) > currentMins;
-            });
-
-            if (!next) next = prayerTimesToday.find(p => p.name === 'Subuh');
-            document.getElementById('nextPrayerName').textContent = next.name;
-            document.getElementById('nextPrayerTime').textContent = `${next.time} WIB`;
-
-            const [nh, nm] = next.time.split(':').map(Number);
-            let target = new Date(now);
-            target.setHours(nh, nm, 0, 0);
-            if (target <= now) target.setDate(target.getDate() + 1);
-
-            const diff = Math.floor((target - now) / 1000);
-            const h = Math.floor(diff / 3600);
-            const m = Math.floor((diff % 3600) / 60);
-            const s = diff % 60;
-            document.getElementById('nextPrayerCountdown').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
-        }
-
-        // Hitung Arah Kiblat (Spherical Trigonometry)
-        function calculateQibla() {
-            const kaabaLat = 21.422487 * Math.PI / 180;
-            const kaabaLon = 39.826206 * Math.PI / 180;
-            const lat = currentLat * Math.PI / 180;
-            const lon = currentLon * Math.PI / 180;
-
-            const dLon = kaabaLon - lon;
-            const y = Math.sin(dLon);
-            const x = Math.cos(lat) * Math.tan(kaabaLat) - Math.sin(lat) * Math.cos(dLon);
-            let qiblaRad = Math.atan2(y, x);
-            let qiblaDeg = (qiblaRad * 180 / Math.PI + 360) % 360;
-
-            // Format DMS
-            const deg = Math.floor(qiblaDeg);
-            const min = Math.floor((qiblaDeg - deg) * 60);
-            const sec = Math.floor(((qiblaDeg - deg) * 60 - min) * 60);
-            document.getElementById('qiblaAzimuth').textContent = `${deg}° ${pad(min)}' ${pad(sec)}"`;
-
-            const fromWest = qiblaDeg - 270;
-            document.getElementById('qiblaFromWest').textContent = `${Math.abs(fromWest).toFixed(2)}° U`;
-
-            // Putar panah kompas
-            document.getElementById('qiblaArrow').style.transform = `rotate(${qiblaDeg}deg)`;
-
-            // Haversine Distance
-            const R = 6371;
-            const dLat = kaabaLat - lat;
-            const a = Math.sin(dLat/2)**2 + Math.cos(lat)*Math.cos(kaabaLat)*Math.sin(dLon/2)**2;
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-            document.getElementById('qiblaDistance').textContent = `${Math.round(R * c).toLocaleString('id-ID')} km`;
-        }
-
-        // Sensor Kompas Otomatis (Android & iPhone)
-        function handleOrientation(event) {
-            let heading = null;
-            if (typeof event.webkitCompassHeading !== 'undefined' && event.webkitCompassHeading !== null) {
-                // iOS (iPhone / iPad)
-                heading = event.webkitCompassHeading;
-            } else if (event.alpha !== null) {
-                // Android
-                heading = (360 - event.alpha) % 360;
-            }
-
-            if (heading !== null) {
-                const dial = document.getElementById('compassDial');
-                if (dial) {
-                    dial.style.transform = `rotate(${-heading}deg)`;
-                }
-                const info = document.getElementById('compassHeadingInfo');
-                if (info) {
-                    info.textContent = `Arah Perangkat: ${Math.round(heading)}° dari Utara`;
-                }
-            }
-        }
-
-        function toggleCompassSensor() {
-            const btnText = document.getElementById('compassSensorText');
-            const info = document.getElementById('compassHeadingInfo');
-
-            if (compassActive) {
-                window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
-                window.removeEventListener('deviceorientation', handleOrientation, true);
-                compassActive = false;
-                btnText.textContent = 'Aktifkan Kompas Otomatis HP';
-                info.textContent = 'Sensor nonaktif';
-                document.getElementById('compassDial').style.transform = 'rotate(0deg)';
-                showToast('Kompas otomatis dimatikan.');
-                return;
-            }
-
-            // Cek izin khusus iOS 13+ (iPhone)
-            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                DeviceOrientationEvent.requestPermission()
-                    .then(permissionState => {
-                        if (permissionState === 'granted') {
-                            startCompassListener();
-                        } else {
-                            showToast('Izin sensor kompas ditolak oleh perangkat.');
-                        }
-                    })
-                    .catch(() => {
-                        showToast('Gagal meminta izin sensor kompas.');
-                    });
-            } else if ('DeviceOrientationEvent' in window) {
-                startCompassListener();
-            } else {
-                showToast('Perangkat ini tidak mendukung sensor kompas.');
-            }
-        }
-
-        function startCompassListener() {
-            window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-            window.addEventListener('deviceorientation', handleOrientation, true);
-            compassActive = true;
-            document.getElementById('compassSensorText').textContent = 'Matikan Kompas Otomatis';
-            document.getElementById('compassHeadingInfo').textContent = 'Menunggu data sensor...';
-            showToast('Kompas otomatis aktif! Putar HP Anda.');
-        }
-
-        // Hitung Simulasi Hisab 1 Hijriyah
-        function calculateHilal() {
-            const month = document.getElementById('hijriMonthSelect').value;
-            const year = parseInt(document.getElementById('hijriYearInput').value) || 1448;
-            const criteria = document.getElementById('hilalCriteriaSelect')?.value || 'mabims_baru';
-            
-            // Algoritma estimasi edukatif untuk demonstrasi siswa
-            const altNum = parseFloat((2.5 + ((month * 1.3 + year) % 5)).toFixed(2));
-            const elongNum = parseFloat((altNum + 2.8).toFixed(2));
-            const wujudPass = altNum > 0;
-
-            let isPass = false;
-            let passLabel = '';
-            let failLabel = 'Belum Memenuhi (Istikmal 30 Hari)';
-
-            if (criteria === 'mabims_baru') {
-                isPass = altNum >= 3 && elongNum >= 6.4;
-                passLabel = 'Imkanur Rukyat (MABIMS Baru 3°/6.4°)';
-            } else if (criteria === 'mabims_lama') {
-                isPass = altNum >= 2 && elongNum >= 3;
-                passLabel = 'Imkanur Rukyat (MABIMS Lama 2°/3°)';
-            } else if (criteria === 'wujudul_hilal') {
-                isPass = wujudPass;
-                passLabel = 'Wujudul Hilal (Tinggi > 0°)';
-            } else if (criteria === 'turki') {
-                isPass = altNum >= 5 && elongNum >= 8;
-                passLabel = 'Memenuhi Kriteria Turki (5°/8°)';
-            }
-
-            document.getElementById('hilalAlt').textContent = `+${altNum.toFixed(2)}°`;
-            document.getElementById('hilalElong').textContent = `${elongNum.toFixed(2)}°`;
-            document.getElementById('hilalWujud').textContent = wujudPass ? 'Memenuhi ✓' : 'Tidak ✗';
-            document.getElementById('hilalMabims').textContent = isPass ? 'Memenuhi ✓' : 'Belum (Istikmal)';
-            document.getElementById('hilalMabims').className = `text-base font-bold mt-1 ${isPass ? 'text-emerald-400' : 'text-amber-400'}`;
-
-            const badge = document.getElementById('hilalStatusBadge');
-            badge.textContent = isPass ? passLabel : failLabel;
-            badge.className = `mt-3 px-3 py-1 rounded-full text-xs font-semibold border ${isPass ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'}`;
-
-            showToast('Perhitungan hisab diperbarui!');
-        }
-
-        // Jurnal Observasi (Supabase + LocalStorage Fallback)
-        async function loadObservations() {
-            const tbody = document.getElementById('obsTableBody');
-            let data = localObservations;
-
-            if (supabaseClient) {
-                try {
-                    const res = await supabaseClient.from('observations').select('*').order('created_at', { ascending: false });
-                    if (!res.error && res.data) {
-                        data = res.data;
-                    }
-                } catch (e) {
-                    console.warn('Fallback ke localStorage', e);
-                }
-            }
-
-            if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 text-xs">Belum ada catatan observasi. Silakan tambahkan di formulir sebelah kiri.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = data.map((row, idx) => `
-                <tr class="hover:bg-slate-800/40 transition">
-                    <td class="py-3 px-2 text-xs text-slate-400 font-mono whitespace-nowrap">${new Date(row.created_at).toLocaleDateString('id-ID')}</td>
-                    <td class="py-3 px-2 font-medium text-white">${row.object_name}</td>
-                    <td class="py-3 px-2 text-slate-300 text-xs">${row.instrument}</td>
-                    <td class="py-3 px-2 text-slate-400 text-xs max-w-xs truncate">${row.notes}</td>
-                    <td class="py-3 px-2 text-right">
-                        <button onclick="deleteObservation('${row.id || idx}')" class="text-rose-400 hover:text-rose-300 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-                    </td>
-                </tr>
-            `).join('');
-            lucide.createIcons();
-        }
-
-        async function saveObservation(e) {
-            e.preventDefault();
-            const newObs = {
-                object_name: document.getElementById('obsObject').value,
-                instrument: document.getElementById('obsTool').value,
-                notes: document.getElementById('obsNotes').value,
-                created_at: new Date().toISOString()
-            };
-
-            if (supabaseClient) {
-                const { error } = await supabaseClient.from('observations').insert([newObs]);
-                if (error) {
-                    showToast('Gagal simpan ke Supabase: ' + error.message);
-                } else {
-                    showToast('Berhasil disimpan ke Supabase Cloud!');
-                }
-            } else {
-                newObs.id = Date.now().toString();
-                localObservations.unshift(newObs);
-                localStorage.setItem('astro_obs', JSON.stringify(localObservations));
-                showToast('Disimpan ke Penyimpanan Lokal!');
-            }
-
-            document.getElementById('obsForm').reset();
-            loadObservations();
-        }
-
-        async function deleteObservation(id) {
-            if (supabaseClient) {
-                await supabaseClient.from('observations').delete().eq('id', id);
-            } else {
-                localObservations = localObservations.filter((item, idx) => (item.id || idx.toString()) !== id.toString());
-                localStorage.setItem('astro_obs', JSON.stringify(localObservations));
-            }
-            loadObservations();
-            showToast('Catatan dihapus.');
-        }
-
-        // Start App
-        window.onload = function () {
-            initSupabase();
-            updatePrayerTimes();
-            calculateQibla();
-            calculateHilal();
-            updateClock();
-            setInterval(updateClock, 1000);
-        };
-    </script>
-</body>
-</html>
+                <div class="lg:col-span-2 glass-card rounded-3xl p-5 overflow-x-auto">
+                    <h3 class="text-base font-semibold text-white mb-4">Riwayat Jurnal Observasi</h3>
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-white/10 text-xs text-slate-400">
+                                <th class="py-2 px-2">Tanggal</th>
+                                <th class="py-2 px-2">Objek</th>
+                                <th class="py-2 px-2">Instrumen</th>
+                                <th class="py-2 px-2">Catatan</th>
+                                <th class="py-2 px-2 text-right">Aksi</th>
+           
